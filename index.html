@@ -1,0 +1,602 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Spanisch lernen</title>
+  <meta name="description" content="Chilenisches Spanisch — Vokabel-Quiz" />
+  <meta name="theme-color" content="#ffffff" />
+  <link rel="manifest" href="manifest.json" />
+  <link rel="apple-touch-icon" href="icon-192.png" />
+  <script src="https://unpkg.com/react@18/umd/react.production.min.js"></script>
+  <script src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js"></script>
+  <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; background: #c8a5fc; color: #111; }
+    input, select {
+      padding: 8px 12px; border-radius: 8px; border: 0.5px solid #ccc;
+      font-size: 14px; font-family: inherit; outline: none; background: #fff; color: #111;
+      width: 100%;
+    }
+    input:focus, select:focus { border-color: #888; }
+    button {
+      font-family: inherit; font-size: 14px; border-radius: 8px;
+      border: 0.5px solid #ccc; background: #fff; color: #111;
+      cursor: pointer; padding: 8px 16px;
+    }
+    button:hover { background: #f5f5f5; }
+    :root {
+      --color-text-primary: #3c2c94;
+      --color-text-secondary: #666;
+      --color-text-tertiary: #aaa;
+      --color-text-success: #1a7a3a;
+      --color-text-danger: #f051ab;
+      --color-text-warning: #7a5000;
+      --color-background-primary: #b0f5fc;
+      --color-background-accent: #45ecfb;
+      --color-background-secondary: #f5fb87;
+      --color-background-success: #caffbf;
+      --color-background-danger: #ffadad;
+      --color-background-warning: #f5fb87;
+      --color-border-primary: #111;
+      --color-border-secondary: #ddd;
+      --color-border-tertiary: #eee;
+      --color-border-success: #a0d9b4;
+      --color-border-danger: #f5b8c0;
+      --color-border-warning: #f5d98a;
+      --border-radius-sm: 6px;
+      --border-radius-md: 8px;
+      --border-radius-lg: 12px;
+    }
+    .card-scene {
+  perspective: 800px;
+  min-height: 180px;
+  margin-bottom: 1.5rem;
+  cursor: pointer;
+}
+.card-inner {
+  position: relative;
+  width: 100%;
+  min-height: 180px;
+  transform-style: preserve-3d;
+  transition: transform 0.45s ease;
+}
+.card-scene.flipped .card-inner {
+  transform: rotateY(180deg);
+}
+.card-front, .card-back {
+  position: absolute;
+  inset: 0;
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
+  border-radius: 12px;
+  border: 0.5px solid #ddd;
+  background: #f7f7f7;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 2rem;
+}
+.card-back {
+  transform: rotateY(180deg);
+  background: #eafaf0;
+  border-color: #a0d9b4;
+}
+  </style>
+</head>
+<body>
+  <div id="root"></div>
+
+  <script type="text/babel">
+    const { useState } = React;
+
+    const INITIAL_CATEGORIES = {
+      "🐎 Reiten": [
+        { de: "das Pferd", es: "el caballo" },
+        { de: "die Hufe", es: "el casco" },
+        { de: "die Satteldecke", es: "el mandil" },
+        { de: "die Zügel", es: "las riendas" },
+        { de: "das Halfter", es: "la jaquima" },
+        { de: "putzen", es: "el aseo" },
+        { de: "die Schützer", es: "los protectores" },
+        { de: "der Schwanz", es: "la cola" },
+        { de: "die Reithalle", es: "el picadero" },
+        { de: "die Schützer", es: "los protectores" },
+        { de: "der Helm", es: "el casco" },
+        { de: "der Sattel", es: "la silla (de montar)" },
+        { de: "Türe!", es: "puerta!" },
+        { de: "Tür frei!", es: "puerta libre!" },
+        { de: "Hütchen", es: "cono" },
+        { de: "Nüstern", es: "ollares" },
+        { de: "Vorderhufe", es: "manos" },
+        { de: "Hinterhufe", es: "pies" },
+        { de: "Seite", es: "flanco" },
+        { de: "Nasenriemen", es: "la muserola" },
+        { de: "Stirnriemen", es: "la frontalera" },
+        { de: "Trense", es: "filete" },
+      ],
+      "🐈‍⬛ Tiere": [
+        { de: "der Hund", es: "el perro" },
+        { de: "die Katze", es: "el gato" },
+        { de: "das Pferd", es: "el caballo" },
+        { de: "der Vogel", es: "el pájaro" },
+        { de: "die Kuh", es: "la vaca" },
+        { de: "das Schwein", es: "el chancho" },
+        { de: "die Maus", es: "el ratón" },
+        { de: "der Fisch", es: "el pez" },
+        { de: "das Kaninchen", es: "el conejo" },
+        { de: "die Fliege", es: "la mosca" },
+        { de: "das Schaf", es: "la oveja" },
+        { de: "die Ziege", es: "la cabra" },
+        { de: "der Wurm", es: "el gusano" },
+        { de: "die Biene", es: "la abeja" },
+        { de: "die Wespe", es: "la avispa" },
+      ],
+
+          "🌱 Pflanzen": [
+        { de: "der Baum", es: "el arbol" },
+        { de: "die Blume", es: "la flor" },
+        { de: "die Pflanze", es: "la planta" },
+        { de: "die Wurzel", es: "la raíz" },
+        { de: "Gras", es: "pasto" },
+        { de: "Blatt", es: "oja" },
+        { de: "Blütenblatt", es: "petal" },
+        { de: "Kräuter", es: "hierbas" },
+        { de: "das Moos", es: "el musgo" },
+        { de: "Klee", es: "trėbol" },
+      ],
+
+          "👂 Körper": [
+        { de: "das Gesicht", es: "la cara" },
+        { de: "die Nase", es: "la boca" },
+        { de: "die Lippen", es: "los labios" },
+        { de: "das Auge", es: "el ojo" },
+        { de: "die Nase", es: "la nariz" },
+        { de: "die Ohren", es: "las orejas" },
+        { de: "die Haare", es: "el pelo" },
+        { de: "der Kopf", es: "la cabeza" },
+        { de: "der Arm", es: "el brazo" },
+        { de: "das Bein", es: "el pierno" },
+        { de: "die Hand", es: "la mano" },
+        { de: "der Fuß", es: "el pie" },
+        { de: "die Finger", es: "los dedos" },
+        { de: "der Fingernagel", es: "la uńa" },
+        { de: "der Bauch", es: "la guata" },
+        { de: "der Ellbogen", es: "el codo" },
+        { de: "das Knie", es: "la rodilla" },
+        { de: "die Bäckchen", es: "los cachetes" },
+        { de: "Popo", es: "el poto" },
+      ],
+
+        "👕 Klamotten": [
+        { de: "die Kleidung", es: "la ropa" },
+        { de: "die Hose", es: "los pantalones" },
+        { de: "das T-shirt", es: "la polera" },
+        { de: "der Rock", es: "la falda" },
+        { de: "das Kleid", es: "el vestido" },
+        { de: "die Jacke", es: "la jaqueta" },
+        { de: "die Schuhe", es: "los zapatos" },
+        { de: "der Schal", es: "la bufanda" },
+      ],
+
+      "🥘 Essen": [
+        { de: "der Apfel", es: "la manzana" },
+        { de: "das Brot", es: "el pan" },
+        { de: "die Avocado", es: "la palta" },
+        { de: "die Erdbeere", es: "la frutilla" },
+        { de: "der Mais", es: "el choclo" },
+        { de: "die Bohne", es: "el poroto" },
+        { de: "das Fleisch", es: "la carne" },
+        { de: "der Saft", es: "el jugo" },
+        { de: "die Milch", es: "la leche" },
+        { de: "der Käse", es: "el queso" },
+        { de: "Kekse", es: "galletas" },
+        { de: "Nudeln", es: "fideos" },
+        { de: "Honig", es: "miel" },
+        { de: "die Kartoffel", es: "la pápa" },
+      ],
+      "🎨 Farben": [
+        { de: "rot", es: "rojo" },
+        { de: "blau", es: "azul" },
+        { de: "grün", es: "verde" },
+        { de: "gelb", es: "amarillo" },
+        { de: "weiß", es: "blanco" },
+        { de: "schwarz", es: "negro" },
+        { de: "orange", es: "naranjo" },
+        { de: "lila", es: "morado" },
+        { de: "hellblau", es: "celeste" },
+        { de: "pink", es: "magenta" },
+        { de: "rosa", es: "rosado" },
+        { de: "türkis", es: "turquesa" },
+        { de: "braun", es: "marrón" },
+        { de: "grau", es: "gris" },
+      ],
+      "💬 Ausdrücke": [
+        { de: "Sei still", es: "callate" },
+        { de: "Komm", es: "ven" },
+        { de: "Guck mal", es: "mira" },
+        { de: "Ey", es: "oye" },
+        { de: "Hör mal", es: "Oiga" },
+        { de: "bis bald", es: "nos vemos" },
+        { de: "was ist los?", es: "que pasó" },
+        { de: "Wie gehts", es: "como estas" },
+        { de: "Guten Appetit", es: "buen provecho" },
+        { de: "viel glück", es: "suerte" },
+        { de: "Lass mich", es: "dejame" },
+        { de: "Gib mir", es: "dame" },
+      ],
+
+      "🚲 Alltag": [
+        { de: "das Auto", es: "el auto" },
+        { de: "das Haus", es: "la casa" },
+        { de: "der Bus", es: "la micro" },
+        { de: "der Typ / Kerl", es: "el gallo" },
+        { de: "cool / super", es: "bacán" },
+        { de: "der Freund", es: "el cabro" },
+        { de: "das Geld", es: "la plata" },
+        { de: "der Laden", es: "el negocio" },
+        { de: "das Restaurant", es: "el restorán" },
+        { de: "das Fahrrad", es: "la bicicleta" },
+        { de: "Rollschuhe", es: "patines" },
+      ],
+      "Allgemein": [],
+      "🕵🏻‍♀️ Nochmal üben": [],
+    };
+
+    const shuffle = arr => [...arr].sort(() => Math.random() - 0.5);
+    const ROUND_SIZE = 10;
+
+    function generateQuestion(vocab, allVocab) {
+      const correct = vocab[Math.floor(Math.random() * vocab.length)];
+      const pool = allVocab.length >= 4 ? allVocab : vocab;
+      const distractors = shuffle(pool.filter(v => v.es !== correct.es)).slice(0, 3);
+      return { correct, options: shuffle([correct, ...distractors]) };
+    }
+
+    function Flashcard({ vocab, onDone }) {
+      const [stack, setStack] = useState(shuffle(vocab));
+      const [idx, setIdx] = useState(0);
+      const [flipped, setFlipped] = useState(false);
+      const [known, setKnown] = useState(0);
+
+      if (stack.length === 0) return (
+        <div style={{padding: "2rem 1.5rem", maxWidth: 480, margin: "0 auto", textAlign: "center"}}>
+          <h2 style={{fontSize: 20, fontWeight: 500, marginBottom: 8}}>Fertig!</h2>
+          <p style={{fontSize: 15, color: "var(--color-text-secondary)", marginBottom: "2rem"}}>Alle Karten gewusst.</p>
+          <button onClick={onDone} style={{padding: "10px 28px", fontWeight: 500}}>Zurück</button>
+        </div>
+      );
+
+      const card = stack[idx];
+
+      function handleKnown() {
+        const next = stack.filter((_, i) => i !== idx);
+        setKnown(k => k + 1);
+        setStack(next);
+        setIdx(i => Math.min(i, next.length - 1));
+        setFlipped(false);
+      }
+
+      function handleAgain() {
+        setFlipped(false);
+        setTimeout(() => setIdx(i => (i + 1) % stack.length), 150);
+      }
+
+      return (
+        <div style={{padding: "2rem 1.5rem", maxWidth: 480, margin: "0 auto"}}>
+          <div style={{display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: "1.5rem"}}>
+            <button onClick={onDone} style={{fontSize: 13, padding: "4px 12px"}}>Zurück</button>
+            <span style={{fontSize: 13, color: "var(--color-text-secondary)"}}>{stack.length} übrig · {known} gewusst</span>
+          </div>
+        <div className={`card-scene ${flipped ? "flipped" : ""}`} onClick={() => setFlipped(f => !f)}>
+  <div className="card-inner">
+    <div className="card-front">
+      <p style={{fontSize: 12, color: "#aaa", marginBottom: 12}}>Deutsch — tippe zum Umdrehen</p>
+      <p style={{fontSize: 28, fontWeight: 500, margin: 0, textAlign: "center"}}>{card.de}</p>
+    </div>
+    <div className="card-back">
+      <p style={{fontSize: 12, color: "#1a7a3a", marginBottom: 12}}>Spanisch</p>
+      <p style={{fontSize: 28, fontWeight: 500, margin: 0, textAlign: "center"}}>{card.es}</p>
+    </div>
+  </div>
+</div>
+          {flipped && (
+            <div style={{display: "flex", gap: 12, justifyContent: "center"}}>
+              <button onClick={handleAgain} style={{padding: "12px 28px", fontSize: 20}}>↺</button>
+              <button onClick={handleKnown}
+                style={{padding: "12px 28px", fontSize: 16, border: "0.5px solid var(--color-border-success)", background: "var(--color-background-success)", color: "var(--color-text-success)", fontWeight: 500}}>
+                Gewusst ✓
+              </button>
+            </div>
+          )}
+        </div>
+      );
+    }
+
+    function App() {
+      const [categories, setCategories] = useState(INITIAL_CATEGORIES);
+      const [screen, setScreen] = useState("home");
+      const [activeTab, setActiveTab] = useState("quiz");
+      const [selectedCat, setSelectedCat] = useState(null);
+      const [question, setQuestion] = useState(null);
+      const [chosen, setChosen] = useState(null);
+      const [score, setScore] = useState({ right: 0, wrong: 0 });
+      const [round, setRound] = useState(0);
+      const [wrongVocab, setWrongVocab] = useState([]);
+      const [newDe, setNewDe] = useState("");
+      const [newEs, setNewEs] = useState("");
+      const [newCat, setNewCat] = useState("Allgemein");
+      const [newCatName, setNewCatName] = useState("");
+      const [addMsg, setAddMsg] = useState("");
+      const [catName, setCatName] = useState("");
+      const [catMsg, setCatMsg] = useState("");
+
+      const allVocab = Object.values(categories).flat();
+      const catNames = Object.keys(categories);
+
+      function startQuiz(cat) {
+        if (cat === "Nochmal üben") { setSelectedCat(cat); setScreen("flashcard"); return; }
+        const vocab = cat === "Alle" ? allVocab : categories[cat];
+        if (!vocab || vocab.length < 4) { alert("Zu wenig Vokabeln (mindestens 4 nötig)."); return; }
+        setSelectedCat(cat); setScore({ right: 0, wrong: 0 }); setRound(0);
+        setChosen(null); setWrongVocab([]);
+        setQuestion(generateQuestion(vocab, allVocab));
+        setScreen("quiz");
+      }
+
+      function handleAnswer(opt) {
+        if (chosen) return;
+        setChosen(opt);
+        const correct = opt.es === question.correct.es;
+        setScore(s => ({ right: s.right + (correct ? 1 : 0), wrong: s.wrong + (correct ? 0 : 1) }));
+        if (!correct) setWrongVocab(prev => prev.some(v => v.es === question.correct.es) ? prev : [...prev, question.correct]);
+      }
+
+      function nextQuestion() {
+        const next = round + 1;
+        if (next >= ROUND_SIZE) { setScreen("result"); return; }
+        const vocab = selectedCat === "Alle" ? allVocab : categories[selectedCat];
+        setRound(next); setChosen(null);
+        setQuestion(generateQuestion(vocab, allVocab));
+      }
+
+      function saveWrongVocab() {
+        setCategories(prev => {
+          const existing = prev["Nochmal üben"] || [];
+          const merged = [...existing];
+          wrongVocab.forEach(v => { if (!merged.some(e => e.es === v.es)) merged.push(v); });
+          return { ...prev, "Nochmal üben": merged };
+        });
+        setScreen("home"); setActiveTab("quiz");
+      }
+
+      function addVocab() {
+        if (!newDe.trim() || !newEs.trim()) { setAddMsg("Bitte beide Felder ausfüllen."); return; }
+        let targetCat = newCat;
+        if (newCat === "__new__") {
+          if (!newCatName.trim()) { setAddMsg("Bitte einen Kategorienamen eingeben."); return; }
+          targetCat = newCatName.trim();
+        }
+        setCategories(prev => ({ ...prev, [targetCat]: [...(prev[targetCat] || []), { de: newDe.trim(), es: newEs.trim() }] }));
+        setAddMsg(`"${newDe.trim()}" wurde zu "${targetCat}" hinzugefügt!`);
+        setNewDe(""); setNewEs(""); setNewCatName("");
+        setTimeout(() => setAddMsg(""), 2500);
+      }
+
+      function addCategory() {
+        if (!catName.trim()) { setCatMsg("Bitte einen Namen eingeben."); return; }
+        if (categories[catName.trim()]) { setCatMsg("Diese Kategorie existiert bereits."); return; }
+        setCategories(prev => ({ ...prev, [catName.trim()]: [] }));
+        setCatMsg(`Kategorie "${catName.trim()}" erstellt!`);
+        setCatName(""); setTimeout(() => setCatMsg(""), 2500);
+      }
+
+      function removeVocab(cat, idx) {
+        setCategories(prev => ({ ...prev, [cat]: prev[cat].filter((_, i) => i !== idx) }));
+      }
+
+      function removeCategory(cat) {
+        if (Object.keys(INITIAL_CATEGORIES).includes(cat)) return;
+        setCategories(prev => { const next = { ...prev }; delete next[cat]; return next; });
+      }
+
+      if (screen === "flashcard") return <Flashcard vocab={categories["Nochmal üben"]} onDone={() => setScreen("home")} />;
+
+      if (screen === "quiz" && question) return (
+        <div style={{padding: "2rem 1.5rem", maxWidth: 520, margin: "0 auto"}}>
+          <div style={{display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: "1.5rem"}}>
+            <button onClick={() => setScreen("home")} style={{fontSize: 13, padding: "4px 12px"}}>Zurück</button>
+            <span style={{fontSize: 13, color: "var(--color-text-secondary)"}}>{round + 1} / {ROUND_SIZE}</span>
+            <span style={{fontSize: 13, color: "var(--color-text-secondary)"}}>Richtig: {score.right}</span>
+          </div>
+          <div style={{marginBottom: "2rem", padding: "1.5rem", borderRadius: "var(--border-radius-lg)", border: "0.5px solid var(--color-border-tertiary)", background: "var(--color-background-secondary)", textAlign: "center"}}>
+            <p style={{fontSize: 13, color: "var(--color-text-secondary)", marginBottom: 8}}>Wie heißt auf Spanisch:</p>
+            <p style={{fontSize: 26, fontWeight: 500, margin: 0}}>{question.correct.de}</p>
+          </div>
+          <div style={{display: "grid", gridTemplateColumns: "1fr 1fr", gap: 10}}>
+            {question.options.map((opt, i) => {
+              let borderColor = "var(--color-border-secondary)", bg = "var(--color-background-primary)", textColor = "var(--color-text-primary)";
+              if (chosen) {
+                if (opt.es === question.correct.es) { borderColor = "var(--color-border-success)"; bg = "var(--color-background-success)"; textColor = "var(--color-text-success)"; }
+                else if (opt.es === chosen.es) { borderColor = "var(--color-border-danger)"; bg = "var(--color-background-danger)"; textColor = "var(--color-text-danger)"; }
+              }
+              return (
+                <button key={i} onClick={() => handleAnswer(opt)}
+                  style={{padding: "14px 16px", borderRadius: "var(--border-radius-md)", border: `0.5px solid ${borderColor}`, background: bg, color: textColor, cursor: chosen ? "default" : "pointer", textAlign: "left", fontSize: 15}}>
+                  {opt.es}
+                </button>
+              );
+            })}
+          </div>
+          {chosen && (
+            <div style={{marginTop: "1.5rem", textAlign: "center", padding: "1.5rem", borderRadius: "var(--border-radius-lg)", border: "0.5px solid var(--color-border-tertiary)", background: "var(--color-background-secondary)"}}>
+              <p style={{fontSize: 18, color: chosen.es === question.correct.es ? "var(--color-text-success)" : "var(--color-text-danger)", marginBottom: 12}}>
+                {chosen.es === question.correct.es ? "Gut gemacht! Muy bien 💪" : `Ups 🤭 — richtig wäre: ${question.correct.es}`}
+              </p>
+              <button onClick={nextQuestion} style={{padding: "10px 28px", fontWeight: 500, color: "var(--color-text-primary)"}}>
+                {round + 1 >= ROUND_SIZE ? "Ergebnis anzeigen" : "Weiter"}
+              </button>
+            </div>
+          )}
+        </div>
+      );
+
+      if (screen === "result") return (
+        <div style={{padding: "2rem 1.5rem", maxWidth: 480, margin: "0 auto", textAlign: "center"}}>
+          <h1 style={{fontSize: 22, fontWeight: 500, marginBottom: "1.5rem"}}>Ergebnis</h1>
+          <div style={{display: "grid", gridTemplateColumns: "1fr 1fr", gap: 12, marginBottom: "1.5rem"}}>
+            <div style={{padding: "1.25rem", borderRadius: "var(--border-radius-lg)", background: "var(--color-background-success)", border: "0.5px solid var(--color-border-success)"}}>
+              <p style={{fontSize: 32, color: "var(--color-text-success)", margin: "0 0 4px"}}>😎</p>
+              <p style={{fontSize: 32, fontWeight: 500, color: "var(--color-text-success)", margin: 0}}>{score.right}</p>
+            </div>
+            <div style={{padding: "1.25rem", borderRadius: "var(--border-radius-lg)", background: "var(--color-background-danger)", border: "0.5px solid var(--color-border-danger)"}}>
+              <p style={{fontSize: 32, color: "var(--color-text-danger)", margin: "0 0 4px"}}>🕵🏻‍♀️</p>
+              <p style={{fontSize: 32, fontWeight: 500, color: "var(--color-text-danger)", margin: 0}}>{score.wrong}</p>
+            </div>
+          </div>
+          <p style={{fontSize: 22, color: "var(--color-text-secondary)", marginBottom: "1.5rem"}}>
+            {score.right === ROUND_SIZE ? "🤩 Perfekt! Ausgezeichnet! 🤩" : score.right >= 7 ? "👏 Super gemacht! 👏" : score.right >= 5 ? "👍 Gut, weiter üben! 👍" : "💪 Nicht aufgeben, weiter üben! 💪"}
+          </p>
+          {wrongVocab.length > 0 && (
+            <div style={{marginBottom: "1.5rem", padding: "12px 16px", borderRadius: "var(--border-radius-md)", background: "var(--color-background-warning)", border: "0.5px solid var(--color-border-warning)", textAlign: "left"}}>
+              <p style={{fontSize: 13, color: "var(--color-text-warning)", margin: "0 0 8px"}}>
+                {wrongVocab.length} Vokabel{wrongVocab.length > 1 ? "n" : ""} nicht gewusst:
+              </p>
+              {wrongVocab.map((v, i) => (
+                <p key={i} style={{fontSize: 13, margin: "2px 0", color: "var(--color-text-warning)"}}>{v.de} — {v.es}</p>
+              ))}
+            </div>
+          )}
+          <div style={{display: "flex", gap: 10, justifyContent: "center", flexWrap: "wrap"}}>
+            <button onClick={() => startQuiz(selectedCat)} style={{padding: "10px 24px", fontWeight: 500}}>Nochmal</button>
+            {wrongVocab.length > 0 && (
+              <button onClick={saveWrongVocab} style={{padding: "10px 24px"}}>In "Nochmal üben" speichern</button>
+            )}
+            <button onClick={() => setScreen("home")} style={{padding: "10px 24px"}}>Kategorien</button>
+          </div>
+        </div>
+      );
+
+      const tabStyle = active => ({
+        padding: "1rem", fontSize: 14, borderRadius: "var(--border-radius-md)",
+        border: active ? "0.5px solid var(--color-border-primary)" : "0.5px solid var(--color-text-secondary)",
+        background: active ? "var(--color-background-accent)" : "var(--color-background-primary)",
+        color: active ? "var(--color-text-primary)" : "var(--color-text-secondary)",
+        cursor: "pointer", fontWeight: active ? 500 : 400,
+      });
+
+      return (
+        <div style={{padding: "2rem 1.5rem", maxWidth: 560, margin: "0 auto"}}>
+          <p style={{textAlign: "center", fontSize: "5rem"}}>🐄</p>
+          <h1 style={{fontSize: 22, fontWeight: 500, marginBottom: 4, textAlign: "center"}}>Vaca</h1>
+          <p style={{fontSize: 14, color: "var(--color-text-secondary)", marginBottom: "1.5rem", textAlign: "center"}}>Chilenisches Spanisch — Vokabel-Quiz</p>
+          <div style={{display: "flex", justifyContent: "center", gap: 6, marginBottom: "1.5rem", background: "var(--color-background-secondary)", padding: "2rem", borderRadius: "var(--border-radius-md)"}}>
+            {["quiz", "vokabeln", "kategorien"].map(t => (
+              <button key={t} onClick={() => setActiveTab(t)} style={tabStyle(activeTab === t)}>
+                {t === "quiz" ? "Quiz starten" : t === "vokabeln" ? "Vokabeln" : "Kategorien"}
+              </button>
+            ))}
+          </div>
+
+          {activeTab === "quiz" && (
+            <>
+              <h2 style={{fontSize: 15, fontWeight: 500, marginBottom: 12}}>Kategorie wählen</h2>
+              <div style={{display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(140px, 1fr))", gap: 10}}>
+                {[...catNames, "Alle"].map(cat => {
+                  const count = cat === "Alle" ? allVocab.length : categories[cat]?.length ?? 0;
+                  const isNochmal = cat === "Nochmal üben";
+                  return (
+                    <button key={cat} onClick={() => startQuiz(cat)}
+                      style={{padding: "14px 12px", borderRadius: "var(--border-radius-lg)", border: `0.5px solid ${isNochmal ? "var(--color-border-warning)" : "var(--color-border-secondary)"}`, background: isNochmal ? "var(--color-background-warning)" : "var(--color-background-primary)", cursor: "pointer", textAlign: "left"}}>
+                      <div style={{fontSize: 14, fontWeight: 500, color: isNochmal ? "var(--color-text-warning)" : "var(--color-text-primary)"}}>{cat}</div>
+                      <div style={{fontSize: 12, color: isNochmal ? "var(--color-text-warning)" : "var(--color-text-secondary)", marginTop: 2, opacity: 0.8}}>
+                        {isNochmal ? `${count} Karten · Flashcards` : `${count} Wörter`}
+                      </div>
+                    </button>
+                  );
+                })}
+              </div>
+            </>
+          )}
+
+          {activeTab === "vokabeln" && (
+            <>
+              <h2 style={{fontSize: 15, fontWeight: 500, marginBottom: 12}}>Neue Vokabel hinzufügen</h2>
+              <div style={{display: "flex", flexDirection: "column", gap: 8, marginBottom: 8}}>
+                <div style={{display: "flex", gap: 8, flexWrap: "wrap"}}>
+                  <input value={newDe} onChange={e => setNewDe(e.target.value)} placeholder="Deutsch (z.B. der Tisch)" style={{flex: 1, minWidth: 130}} />
+                  <input value={newEs} onChange={e => setNewEs(e.target.value)} placeholder="Spanisch (z.B. la mesa)" style={{flex: 1, minWidth: 130}} />
+                </div>
+                <div style={{display: "flex", gap: 8, flexWrap: "wrap", alignItems: "center"}}>
+                  <select value={newCat} onChange={e => setNewCat(e.target.value)} style={{flex: 1, minWidth: 160}}>
+                    {catNames.map(c => <option key={c} value={c}>{c}</option>)}
+                    <option value="__new__">+ Neue Kategorie</option>
+                  </select>
+                  {newCat === "__new__" && (
+                    <input value={newCatName} onChange={e => setNewCatName(e.target.value)} placeholder="Name der neuen Kategorie" style={{flex: 1, minWidth: 160}} />
+                  )}
+                  <button onClick={addVocab} style={{padding: "8px 16px"}}>＋ Hinzufügen</button>
+                </div>
+              </div>
+              {addMsg && <p style={{fontSize: 13, color: "var(--color-text-success)", marginBottom: 12}}>{addMsg}</p>}
+              <div style={{marginTop: "1.5rem", display: "flex", flexDirection: "column", gap: 16}}>
+                {catNames.map(cat => (
+                  <div key={cat}>
+                    <p style={{fontSize: 13, fontWeight: 500, color: "var(--color-text-secondary)", marginBottom: 6}}>{cat} ({categories[cat].length})</p>
+                    {categories[cat].length === 0
+                      ? <p style={{fontSize: 12, color: "var(--color-text-primary)"}}>Noch keine Vokabeln.</p>
+                      : categories[cat].map((v, i) => (
+                        <div key={i} style={{display: "flex", justifyContent: "space-between", alignItems: "center", padding: "0.5rem 1rem", borderRadius: "var(--border-radius-md)", border: "0.5px solid var(--color-border-tertiary)", background: "white", marginBottom: 5}}>
+                          <span style={{fontSize: 13}}>{v.de} — <span style={{color: "var(--color-text-secondary)"}}>{v.es}</span></span>
+                          <button onClick={() => removeVocab(cat, i)} style={{fontSize: 12, padding: "2px 8px", color: "var(--color-text-danger)", border: "0.5px solid var(--color-border-tertiary)"}}>🗑️ Löschen</button>
+                        </div>
+                      ))
+                    }
+                  </div>
+                ))}
+              </div>
+            </>
+          )}
+
+          {activeTab === "kategorien" && (
+            <>
+              <h2 style={{fontSize: 15, fontWeight: 500, marginBottom: 12}}>Neue Kategorie erstellen</h2>
+              <div style={{display: "flex", gap: 8, marginBottom: 8}}>
+                <input value={catName} onChange={e => setCatName(e.target.value)} placeholder="z.B. Schule, Reisen, Sport …" style={{flex: 1}} />
+                <button onClick={addCategory} style={{padding: "8px 16px"}}>Erstellen</button>
+              </div>
+              {catMsg && <p style={{fontSize: 13, color: "var(--color-text-success)", marginBottom: 12}}>{catMsg}</p>}
+              <div style={{marginTop: "1.5rem", display: "flex", flexDirection: "column", gap: 8}}>
+                {catNames.map(cat => {
+                  const isDefault = Object.keys(INITIAL_CATEGORIES).includes(cat);
+                  return (
+                    <div key={cat} style={{display: "flex", justifyContent: "space-between", alignItems: "center", padding: "10px 14px", borderRadius: "var(--border-radius-md)", border: "0.5px solid var(--color-border-tertiary)", background: "white"}}>
+                      <div>
+                        <span style={{fontSize: 14, fontWeight: 500}}>{cat}</span>
+                        <span style={{fontSize: 12, color: "var(--color-text-secondary)", marginLeft: 8}}>{categories[cat].length} Wörter</span>
+                        {isDefault && <span style={{fontSize: 11, color: "var(--color-text-tertiary)", marginLeft: 8}}>Standard</span>}
+                      </div>
+                      {!isDefault && (
+                        <button onClick={() => removeCategory(cat)} style={{fontSize: 12, padding: "2px 8px", color: "var(--color-text-danger)", border: "0.5px solid var(--color-border-tertiary)"}}>Löschen</button>
+                      )}
+                    </div>
+                  );
+                })}
+              </div>
+            </>
+          )}
+        </div>
+      );
+    }
+
+    ReactDOM.createRoot(document.getElementById("root")).render(<App />);
+
+    // Service Worker registrieren
+    if ("serviceWorker" in navigator) {
+      window.addEventListener("load", () => navigator.serviceWorker.register("sw.js"));
+    }
+  </script>
+</body>
+</html>
